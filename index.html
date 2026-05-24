@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Job Scraper</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; color: #333; }
+        h1 { text-align: center; color: #4A4A4A; }
+        form { display: flex; justify-content: center; margin-bottom: 30px; }
+        input[type="text"] { width: 60%; padding: 12px; border: 1px solid #ddd; border-radius: 4px 0 0 4px; font-size: 16px; }
+        button { padding: 12px 24px; border: none; background-color: #007BFF; color: white; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        .results-count { font-weight: bold; margin-bottom: 15px; color: #666; }
+        .job-card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .job-info h3 { margin: 0 0 8px 0; color: #222; }
+        .job-info p { margin: 0; color: #777; font-size: 14px; }
+        .source-badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; }
+        .source-berlin { background-color: #ff5a5f; }
+        .source-web3 { background-color: #343a40; }
+        .source-wework { background-color: #ff9f43; }
+        .view-btn { text-decoration: none; background: #28a745; color: white; padding: 8px 15px; border-radius: 4px; font-size: 14px; margin-left: 15px; }
+        .view-btn:hover { background: #218838; }
+        .right-side { display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <h1>🔍 원격/스타트업 잡 스크래퍼</h1>
+    
+    <!-- 검색 창 -->
+    <form action="/" method="GET">
+        <input type="text" name="keyword" placeholder="기술 스택을 검색하세요 (예: python, java, javascript)" value="{{ keyword if keyword else '' }}" required>
+        <button type="submit">검색</button>
+    </form>
+
+    {% if keyword %}
+        <div class="results-count">'{{ keyword }}'에 대한 검색 결과: 총 {{ results|length }}건</div>
+        
+        <!-- 결과 리스트 -->
+        {% for job in results %}
+            <div class="job-card">
+                <div class="job-info">
+                    <h3>{{ job.title }}</h3>
+                    <p>🏢 {{ job.company }}</p>
+                </div>
+                <div class="right-side">
+                    <!-- 사이트별 배지 색상 구분 -->
+                    {% if job.source == 'Berlin Startup' %}
+                        <span class="source-badge source-berlin">{{ job.source }}</span>
+                    {% elif job.source == 'Web3 Career' %}
+                        <span class="source-badge source-web3">{{ job.source }}</span>
+                    {% else %}
+                        <span class="source-badge source-wework">{{ job.source }}</span>
+                    {% endif %}
+                    
+                    <a href="{{ job.link }}" target="_blank" class="view-btn">공고 보기</a>
+                </div>
+            </div>
+        {% endfor %}
+        
+        {% if results|length == 0 %}
+            <p style="text-align: center; color: #999; margin-top: 5px;">검색 결과가 없습니다. 다른 키워드로 검색해 보세요!</p>
+        {% endif %}
+    {% endif %}
+
+</body>
+</html>
