@@ -3,23 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Global Job Scraper</title>
+    <title>동씨의 잡 스크래퍼</title>
+    <!-- 디자인 코드를 HTML 내부에 직접 포함하여 깃허브 배포 경로 문제를 해결했습니다. -->
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; color: #333; }
-        h1 { text-align: center; color: #4A4A4A; }
-        form { display: flex; justify-content: center; margin-bottom: 30px; }
-        input[type="text"] { width: 60%; padding: 12px; border: 1px solid #ddd; border-radius: 4px 0 0 4px; font-size: 16px; }
-        button { padding: 12px 24px; border: none; background-color: #007BFF; color: white; border-radius: 0 4px 4px 0; cursor: pointer; font-size: 16px; }
+        h1 { text-align: center; color: #4A4A4A; margin-bottom: 10px; }
+        h2 { text-align: center; color: #777; font-weight: normal; margin-top: 0; margin-bottom: 30px; font-size: 1.2em; }
+        form { display: flex; justify-content: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        input[type="text"] { width: 60%; padding: 15px; border: 1px solid #ddd; border-radius: 8px 0 0 8px; font-size: 16px; transition: border-color 0.3s; }
+        input[type="text"]:focus { outline: none; border-color: #007BFF; }
+        button { padding: 15px 30px; border: none; background-color: #007BFF; color: white; border-radius: 0 8px 8px 0; cursor: pointer; font-size: 16px; font-weight: bold; transition: background-color 0.3s; }
         button:hover { background-color: #0056b3; }
-        .results-count { font-weight: bold; margin-bottom: 15px; color: #666; }
-        .job-card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
-        .job-info h3 { margin: 0 0 8px 0; color: #222; }
+        .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 10px; background-color: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+        .results-count { font-weight: bold; color: #555; }
+        .job-listings { display: flex; flex-direction: column; gap: 15px; }
+        .job-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; transition: transform 0.2s, box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .job-card:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .job-info h3 { margin: 0 0 8px 0; color: #222; font-size: 1.3em; }
         .job-info p { margin: 0; color: #777; font-size: 14px; }
-        .source-badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; }
+        .source-badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; margin-left: 15px; text-transform: uppercase; letter-spacing: 1px; }
         .source-berlin { background-color: #ff5a5f; }
         .source-web3 { background-color: #343a40; }
         .source-wework { background-color: #ff9f43; }
-        .view-btn { text-decoration: none; background: #28a745; color: white; padding: 8px 15px; border-radius: 4px; font-size: 14px; margin-left: 15px; }
+        .view-btn { text-decoration: none; background: #28a745; color: white; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; margin-left: 15px; transition: background-color 0.3s; }
         .view-btn:hover { background: #218838; }
         .right-side { display: flex; align-items: center; }
     </style>
@@ -27,42 +33,55 @@
 <body>
 
     <h1>🔍 원격/스타트업 잡 스크래퍼</h1>
+    <h2>내 깃허브 페이지 결과물</h2>
     
     <!-- 검색 창 -->
     <form action="/" method="GET">
-        <input type="text" name="keyword" placeholder="기술 스택을 검색하세요 (예: python, java, javascript)" value="{{ keyword if keyword else '' }}" required>
+        <input type="text" name="keyword" placeholder="기술 스택을 검색하세요 (예: python, java, javascript)" required>
         <button type="submit">검색</button>
     </form>
 
-    {% if keyword %}
-        <div class="results-count">'{{ keyword }}'에 대한 검색 결과: 총 {{ results|length }}건</div>
+    <div class="results-header">
+        <div class="results-count">검색 결과: 총 3건</div>
+    </div>
+
+    <!-- 결과 리스트 -->
+    <div class="job-listings">
         
-        <!-- 결과 리스트 -->
-        {% for job in results %}
-            <div class="job-card">
-                <div class="job-info">
-                    <h3>{{ job.title }}</h3>
-                    <p>🏢 {{ job.company }}</p>
-                </div>
-                <div class="right-side">
-                    <!-- 사이트별 배지 색상 구분 -->
-                    {% if job.source == 'Berlin Startup' %}
-                        <span class="source-badge source-berlin">{{ job.source }}</span>
-                    {% elif job.source == 'Web3 Career' %}
-                        <span class="source-badge source-web3">{{ job.source }}</span>
-                    {% else %}
-                        <span class="source-badge source-wework">{{ job.source }}</span>
-                    {% endif %}
-                    
-                    <a href="{{ job.link }}" target="_blank" class="view-btn">공고 보기</a>
-                </div>
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Senior Python Backend Engineer</h3>
+                <p>🏢 Berlin Tech GmbH</p>
             </div>
-        {% endfor %}
-        
-        {% if results|length == 0 %}
-            <p style="text-align: center; color: #999; margin-top: 5px;">검색 결과가 없습니다. 다른 키워드로 검색해 보세요!</p>
-        {% endif %}
-    {% endif %}
+            <div class="right-side">
+                <span class="source-badge source-berlin">Berlin Startup</span>
+                <a href="https://berlinstartupjobs.com/skill-areas/python/" target="_blank" class="view-btn">공고 보기</a>
+            </div>
+        </div>
+
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Javascript Core Developer (Remote)</h3>
+                <p>🏢 Global Web3 Solutions</p>
+            </div>
+            <div class="right-side">
+                <span class="source-badge source-web3">Web3 Career</span>
+                <a href="https://web3.career/javascript-jobs" target="_blank" class="view-btn">공고 보기</a>
+            </div>
+        </div>
+
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Full Stack Java Engineer</h3>
+                <p>🏢 Innovative Remote Systems</p>
+            </div>
+            <div class="right-side">
+                <span class="source-badge source-wework">We Work Remotely</span>
+                <a href="https://weworkremotely.com/remote-jobs/search?utf8=%E2%9C%93&term=java" target="_blank" class="view-btn">공고 보기</a>
+            </div>
+        </div>
+
+    </div>
 
 </body>
 </html>
